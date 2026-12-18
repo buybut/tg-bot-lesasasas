@@ -1,0 +1,49 @@
+{
+  "5273313541": {
+    "chat_id": 5273313541,
+    "username": "fseod",
+    "first_name": "Бразильский барбер",
+    "last_name": null,
+    "first_seen": "2026-12-11T00:18:48",
+    "last_seen": "2026-12-18T21:00:11",
+    "msgs": 60
+  },
+  "1096325582": {
+    "chat_id": 1096325582,
+    "username": "m_morlix",
+    "first_name": "Maria",
+    "last_name": null,
+    "first_seen": "2026-12-11T00:35:08",
+    "last_seen": "2026-12-11T00:35:08",
+    "msgs": 1
+  },
+  "685184040": {
+    "chat_id": 685184040,
+    "username": "alisabennson",
+    "first_name": "Алиса",
+    "last_name": "Беннсон",
+    "first_seen": "2026-12-14T21:28:53",
+    "last_seen": "2026-12-14T21:31:44",
+    "msgs": 7
+  },
+  "max:258503999": {
+    "chat_id": 258503999,
+    "platform": "max",
+    "username": null,
+    "first_name": "Никита",
+    "last_name": "",
+    "last_seen": "2026-12-18T20:59:47",
+    "first_seen": "2026-12-18T20:58:14",
+    "msgs": 23
+  },
+  "max:297616578": {
+    "chat_id": 297616578,
+    "platform": "max",
+    "username": null,
+    "first_name": "Алиса",
+    "last_name": "",
+    "last_seen": "2026-12-18T21:04:40",
+    "first_seen": "2026-12-18T21:04:13",
+    "msgs": 7
+  }
+}

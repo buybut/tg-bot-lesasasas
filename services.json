@@ -1,0 +1,240 @@
+{
+  "categories": [
+    {
+      "name": "Акции",
+      "services": [
+        {
+          "name": "Лами ресниц+ окрашивание бровей",
+          "duration": "55 мин",
+          "price": "2 990 ₽",
+          "photo": "photos/30773043.png"
+        }
+      ],
+      "cover": "photos/cat_0.jpg"
+    },
+    {
+      "name": "Перманентный макияж",
+      "services": [
+        {
+          "name": "Перманентный макияж Олеся любая зона",
+          "duration": "2 ч",
+          "price": "5 000 ₽",
+          "photo": "photos/30773508.png"
+        },
+        {
+          "name": "Мини - тату (до 5 см)",
+          "duration": "30 мин",
+          "price": "2 000 ₽"
+        }
+      ],
+      "cover": "photos/cat_1.jpg"
+    },
+    {
+      "name": "Косметология",
+      "services": [
+        {
+          "name": "Анестезия",
+          "duration": "5 мин",
+          "price": "500 ₽",
+          "photo": "photos/30773424.png"
+        }
+      ],
+      "cover": "photos/cat_2.jpg"
+    },
+    {
+      "name": "Ногтевой сервис",
+      "services": [
+        {
+          "name": "Полный педикюр с покрытием",
+          "duration": "2 ч",
+          "price": "3 190 ₽",
+          "photo": "photos/30773148.jpeg"
+        },
+        {
+          "name": "Педикюр с покрытием без пяток",
+          "duration": "1 ч 30 мин",
+          "price": "2 590 ₽",
+          "photo": "photos/30773451.jpeg"
+        },
+        {
+          "name": "Педикюр обработка полная без покрытия",
+          "duration": "1 ч 30 мин",
+          "price": "2 590 ₽",
+          "photo": "photos/30773439.png"
+        },
+        {
+          "name": "Педикюр обработка пальчиков",
+          "duration": "1 ч",
+          "price": "2 190 ₽",
+          "photo": "photos/30773373.png"
+        },
+        {
+          "name": "Экстра наращивание ногтей (от 3см)",
+          "duration": "3 ч",
+          "price": "3 590 ₽",
+          "photo": "photos/30773499.png"
+        },
+        {
+          "name": "Наращивание ногтей (до 3 см)",
+          "duration": "2 ч 40 мин",
+          "price": "3 190 ₽",
+          "photo": "photos/30773352.jpeg"
+        },
+        {
+          "name": "Коррекция наращенных ногтей",
+          "duration": "2 ч 30 мин",
+          "price": "2 790 ₽",
+          "photo": "photos/30773199.png"
+        },
+        {
+          "name": "Маникюр с покрытием ФРЕНЧ",
+          "duration": "2 ч 30 мин",
+          "price": "2 790 ₽",
+          "photo": "photos/30773283.png"
+        },
+        {
+          "name": "Маникюр с покрытием ГЕЛЬ",
+          "duration": "1 ч 40 мин",
+          "price": "2 490 ₽",
+          "photo": "photos/30773250.png"
+        },
+        {
+          "name": "Маникюр с покрытием НЮД",
+          "duration": "1 ч 30 мин",
+          "price": "2 290 ₽",
+          "photo": "photos/30773268.png"
+        },
+        {
+          "name": "Мужской маникюр",
+          "duration": "1 ч",
+          "price": "1 390 ₽",
+          "photo": "photos/30773307.png"
+        },
+        {
+          "name": "Маникюр БЕЗ ПОКРЫТИЯ",
+          "duration": "30 мин",
+          "price": "1 290 ₽",
+          "photo": "photos/30773208.png"
+        },
+        {
+          "name": "Дизайн на всех ногтях",
+          "duration": "10 мин",
+          "price": "590 ₽"
+        },
+        {
+          "name": "Градиент",
+          "duration": "10 мин",
+          "price": "490 ₽"
+        },
+        {
+          "name": "Снятие нарощенных ногтей",
+          "duration": "25 мин",
+          "price": "590 ₽"
+        },
+        {
+          "name": "Френч",
+          "duration": "10 мин",
+          "price": "490 ₽"
+        },
+        {
+          "name": "Наращивание 1 ноготь",
+          "duration": "30 мин",
+          "price": "390 ₽"
+        },
+        {
+          "name": "Снятие гель-лака маникюр",
+          "duration": "10 мин",
+          "price": "290 ₽"
+        },
+        {
+          "name": "Маникюр с покрытием 1 ногтя",
+          "duration": "5 мин",
+          "price": "290 ₽"
+        },
+        {
+          "name": "Дизайн 1 ногтя",
+          "duration": "5 мин",
+          "price": "90 ₽"
+        },
+        {
+          "name": "Наклейка 1 ноготь",
+          "duration": "5 мин",
+          "price": "90 ₽"
+        },
+        {
+          "name": "Снятие гель-лака педикюр",
+          "duration": "15 мин",
+          "price": "390 ₽"
+        },
+        {
+          "name": "Дизайн КОШКА",
+          "duration": "10 мин",
+          "price": "300 ₽"
+        }
+      ],
+      "cover": "photos/cat_3.jpg"
+    },
+    {
+      "name": "Брови/ресницы окр, лами",
+      "services": [
+        {
+          "name": "Ламинирование бровей",
+          "duration": "1 ч 30 мин",
+          "price": "2 190 ₽",
+          "photo": "photos/30773019.png"
+        },
+        {
+          "name": "Окрашивание и архитектура бровей+коррекция",
+          "duration": "40 мин",
+          "price": "1 590 ₽",
+          "photo": "photos/30773022.png"
+        }
+      ],
+      "cover": "photos/cat_4.jpg"
+    },
+    {
+      "name": "Лазеры",
+      "services": [
+        {
+          "name": "Удаление ТАТУ от 10 см",
+          "duration": "1 ч",
+          "price": "3 000 – 12 000 ₽",
+          "photo": "photos/30773127.png"
+        },
+        {
+          "name": "Удаление ТАТУ до 10 см",
+          "duration": "30 мин",
+          "price": "3 000 ₽",
+          "photo": "photos/30773115.png"
+        },
+        {
+          "name": "Удаление ПИГМЕНТАЦИИ",
+          "duration": "1 ч",
+          "price": "2 000 ₽",
+          "photo": "photos/30773103.png"
+        },
+        {
+          "name": "Осветление бровей",
+          "duration": "30 мин",
+          "price": "2 000 ₽",
+          "photo": "photos/30773097.png"
+        }
+      ],
+      "cover": "photos/cat_5.jpg"
+    },
+    {
+      "name": "Обучение с дипломом",
+      "services": [
+        {
+          "name": "Маникюр с нуля",
+          "duration": "8 ч",
+          "price": "40 000 ₽",
+          "photo": "photos/30773226.jpeg"
+        }
+      ],
+      "cover": "photos/cat_6.jpg"
+    }
+  ],
+  "logo": "photos/start.jpg",
+  "avatar": "photos/avatar.png"
+}
