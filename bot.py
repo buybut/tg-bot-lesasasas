@@ -58,7 +58,7 @@ CAT_ICONS = ["🎁", "🎨", "🧖‍♀️", "💅", "👁", "⚡", "🎓"]
 ADMIN_KBM = ReplyKeyboardMarkup(
     [
         ["📋 Записи", "📝 Ручные записи"],
-        ["📦 Прочее"],
+        ["🗑 Удалить запись", "📦 Прочее"],
     ],
     resize_keyboard=True,
 )
@@ -626,7 +626,67 @@ async def on_cb(update: Update, context: ContextTypes.DEFAULT_TYPE):
         if not is_admin(update.effective_chat.id):
             await q.answer("⛔ Только для администратора", show_alert=True)
             return
-        await safe_edit(q, bookings_list_text(), bookings_kb())
+        text, kb = bookings_view()
+        await safe_edit(q, text, kb)
+    elif data.startswith("admdel:"):
+        if not is_admin(update.effective_chat.id):
+            await q.answer("⛔ Только для администратора", show_alert=True)
+            return
+        bid = data.split(":", 1)[1]
+        b = booking_by_id(bid)
+        if not b:
+            await q.answer("Запись не найдена", show_alert=True)
+            return
+        d = date.fromisoformat(b["date"])
+        txt = (
+            f"❓ Удалить запись?\n\n"
+            f"💅 {b.get('service', '')}\n📅 {fmt_date(d)} в {b.get('time', '')}\n"
+            f"👤 {b.get('name', '')} · 📞 {b.get('phone', '')}"
+        )
+        await safe_edit(q, txt, InlineKeyboardMarkup([[
+            InlineKeyboardButton("✅ Удалить", callback_data=f"admdelete:{bid}"),
+            InlineKeyboardButton("↩ Нет", callback_data="admin:list"),
+        ]]))
+    elif data.startswith("admdelete:"):
+        if not is_admin(update.effective_chat.id):
+            await q.answer("⛔ Только для администратора", show_alert=True)
+            return
+        bid = data.split(":", 1)[1]
+        bookings = load_bookings()
+        target = next((x for x in bookings if x.get("id") == bid), None)
+        if not target:
+            await q.answer("Запись не найдена", show_alert=True)
+            return
+        try:
+            await delete_booking_msgs(context, target)
+        except Exception:
+            pass
+        bookings = [x for x in bookings if x.get("id") != bid]
+        save_bookings(bookings)
+        log.info("BOOKING %s deleted by admin", bid)
+        text, kb = bookings_view()
+        await safe_edit(q, "🗑 Запись удалена.\n\n" + text, kb)
+    elif data == "admclearall":
+        if not is_admin(update.effective_chat.id):
+            await q.answer("⛔ Только для администратора", show_alert=True)
+            return
+        n = len(active_sorted())
+        await safe_edit(
+            q,
+            f"🧹 Удалить ВСЕ записи? ({n})",
+            InlineKeyboardMarkup([[
+                InlineKeyboardButton("✅ Да, удалить", callback_data="admcleary"),
+                InlineKeyboardButton("↩ Нет", callback_data="admin:list"),
+            ]]),
+        )
+    elif data == "admcleary":
+        if not is_admin(update.effective_chat.id):
+            await q.answer("⛔ Только для администратора", show_alert=True)
+            return
+        save_bookings([])
+        log.info("ALL BOOKINGS DELETED by admin")
+        text, kb = bookings_view()
+        await safe_edit(q, "🧹 Все записи удалены.\n\n" + text, kb)
     elif data == "manual:add":
         if not is_admin(update.effective_chat.id):
             await q.answer("⛔ Только для администратора", show_alert=True)
@@ -743,23 +803,63 @@ async def on_cb(update: Update, context: ContextTypes.DEFAULT_TYPE):
             )
 
 
-def bookings_list_text() -> str:
-    """Список активных (не отменённых и не прошедших) записей."""
-    active = [
-        b for b in load_bookings()
-        if b.get("status") != "cancelled" and not booking_is_past(b)
-    ]
-    active.sort(key=lambda b: (b.get("date", ""), b.get("time", "")))
-    if not active:
-        return "📭 Активных записей нет."
-    lines = [f"📋 Записей: {len(active)}\n"]
-    for i, b in enumerate(active, 1):
-        d = date.fromisoformat(b["date"])
-        lines.append(
-            f"{i}. {fmt_date(d)} в {b['time']} — {b['service']}\n"
-            f"   👤 {b['name']} · 📞 {b['phone']}"
-        )
+def active_sorted() -> list:
+    items = [b for b in load_bookings() if b.get("status") != "cancelled" and not booking_is_past(b)]
+    items.sort(key=lambda b: (b.get("date", ""), b.get("time", "")))
+    return items
+
+
+def booking_card(b: dict, num: int) -> str:
+    """Карточка записи в стиле «Проверь запись»."""
+    d = date.fromisoformat(b["date"])
+    lines = [f"✨ Запись {num} ✨", "──────────────"]
+    lines.append(f"💅 Услуга: {b.get('service', '')}")
+    if b.get("duration"):
+        lines.append(f"⏱ Длительность: {b.get('duration')}")
+    if b.get("price"):
+        lines.append(f"💰 Цена: {b.get('price')}")
+    lines.append(f"📅 Дата: {fmt_date(d)}")
+    lines.append(f"🕒 Время: {b.get('time', '')}")
+    lines.append("──────────────")
+    lines.append(f"👤 Имя: {b.get('name', '')}")
+    lines.append(f"📞 Телефон: {b.get('phone', '')}")
+    lines.append(f"🌐 Источник: {'MAX' if b.get('platform') == 'max' else 'TG'}")
     return "\n".join(lines)
+
+
+def bookings_list_text() -> str:
+    """Список активных записей карточками."""
+    items = active_sorted()
+    if not items:
+        return "📭 Активных записей нет."
+    return "\n\n".join(booking_card(b, i) for i, b in enumerate(items, 1))
+
+
+def bookings_view():
+    """Текст + клавиатура: карточки записей и кнопки удаления."""
+    items = active_sorted()
+    if not items:
+        return "📭 Активных записей нет.", InlineKeyboardMarkup([[
+            InlineKeyboardButton("↻ Обновить", callback_data="admin:list"),
+        ]])
+    cards, shown, total = [], [], 0
+    for i, b in enumerate(items, 1):
+        card = booking_card(b, i)
+        if shown and total + len(card) > 3300:
+            break
+        cards.append(card)
+        shown.append(b)
+        total += len(card) + 2
+    text = "\n\n".join(cards)
+    if len(shown) < len(items):
+        text += f"\n\n…и ещё {len(items) - len(shown)}"
+    buttons = [InlineKeyboardButton(f"🗑 {i}", callback_data=f"admdel:{b['id']}") for i, b in enumerate(shown, 1)]
+    rows = [buttons[i:i + 5] for i in range(0, len(buttons), 5)]
+    rows.append([
+        InlineKeyboardButton("↻ Обновить", callback_data="admin:list"),
+        InlineKeyboardButton("🗑 Удалить все", callback_data="admclearall"),
+    ])
+    return text, InlineKeyboardMarkup(rows)
 
 
 def fmt_schedule_line(b: dict) -> str:
@@ -1098,7 +1198,8 @@ async def cmd_bookings(update: Update, context: ContextTypes.DEFAULT_TYPE):
     if not is_admin(update.effective_chat.id):
         await update.message.reply_text("⛔ Только для администратора.")
         return
-    msg = await update.message.reply_text(bookings_list_text(), reply_markup=bookings_kb())
+    text, kb = bookings_view()
+    msg = await update.message.reply_text(text, reply_markup=kb)
     track_list_msg(update.effective_chat.id, msg.message_id)
 
 
@@ -1155,10 +1256,10 @@ async def cmd_67(update: Update, context: ContextTypes.DEFAULT_TYPE):
     active = [b for b in bookings if b.get("status") != "cancelled" and not booking_is_past(b)]
     erased = len(bookings) - len(active)
     save_bookings(active)
-    text = bookings_list_text()
+    text, kb = bookings_view()
     if erased:
         text += f"\n\n🧹 Из истории удалено записей: {erased}"
-    msg = await update.message.reply_text(text, reply_markup=bookings_kb())
+    msg = await update.message.reply_text(text, reply_markup=kb)
     track_list_msg(cid, msg.message_id)
 
 
@@ -1440,6 +1541,10 @@ async def on_text(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # кнопки админ-панели
     if text == "📋 Записи":
         await cmd_bookings(update, context)
+        return
+    if text == "🗑 Удалить запись" and is_admin(cid):
+        text_view, kb = bookings_view()
+        await update.message.reply_text(text_view, reply_markup=kb)
         return
     if text == "📊 Статистика":
         await cmd_stats(update, context)

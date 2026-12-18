@@ -447,20 +447,29 @@ def fmt_schedule_line(b):
     return f"{d.day} {MONTHS_GEN[d.month]} — {b.get('time', '')} ({b.get('name', '')}, {b.get('service', '')})"
 
 
+def booking_card(b, num):
+    d = date.fromisoformat(b["date"])
+    lines = [f"✨ Запись {num} ✨", "──────────────"]
+    lines.append(f"💅 Услуга: {b.get('service', '')}")
+    if b.get("duration"):
+        lines.append(f"⏱ Длительность: {b.get('duration')}")
+    if b.get("price"):
+        lines.append(f"💰 Цена: {b.get('price')}")
+    lines.append(f"📅 Дата: {fmt_date(d)}")
+    lines.append(f"🕒 Время: {b.get('time', '')}")
+    lines.append("──────────────")
+    lines.append(f"👤 Имя: {b.get('name', '')}")
+    lines.append(f"📞 Телефон: {b.get('phone', '')}")
+    lines.append(f"🌐 Источник: {'MAX' if b.get('platform') == 'max' else 'TG'}")
+    return "\n".join(lines)
+
+
 def bookings_list_text():
     active = active_bookings()
     active.sort(key=lambda b: (b.get("date", ""), b.get("time", "")))
     if not active:
         return "📭 Активных записей нет."
-    lines = [f"📋 Записей: {len(active)}\n"]
-    for i, b in enumerate(active, 1):
-        d = date.fromisoformat(b["date"])
-        plat = "MAX" if b.get("platform") == "max" else "TG"
-        lines.append(
-            f"{i}. {fmt_date(d)} в {b.get('time', '')} — {b.get('service', '')} [{plat}]\n"
-            f"   👤 {b.get('name', '')} · 📞 {b.get('phone', '')}"
-        )
-    return "\n".join(lines)
+    return "\n\n".join(booking_card(b, i) for i, b in enumerate(active, 1))
 
 
 def manual_list_text():
@@ -527,7 +536,7 @@ def log_text():
 def admin_menu_rows():
     return [
         [btn("📋 Записи", "adm:list"), btn("📝 Ручные записи", "adm:manual")],
-        [btn("📦 Прочее", "adm:more")],
+        [btn("🗑 Удалить запись", "adm:dellist"), btn("📦 Прочее", "adm:more")],
         [btn("👁 Взгляд клиента", "adm:asclient")],
         [btn("◀ В меню", "main")],
     ]
@@ -592,8 +601,49 @@ def handle_admin_callback(cbid, uid, payload):
         return
     if payload == "adm:panel":
         api.answer(cbid, "👑 Админ-панель", admin_menu_rows())
-    elif payload == "adm:list":
-        api.answer(cbid, bookings_list_text(), [[btn("↻ Обновить", "adm:list"), btn("◀ Назад", "adm:panel")]])
+    elif payload in ("adm:list", "adm:dellist"):
+        active = active_bookings()
+        active.sort(key=lambda b: (b.get("date", ""), b.get("time", "")))
+        del_btns = [btn(f"🗑 {i}", f"admdel:{b['id']}") for i, b in enumerate(active, 1)]
+        rows = [del_btns[i:i + 5] for i in range(0, len(del_btns), 5)]
+        rows.append([btn("↻ Обновить", "adm:list"), btn("◀ Назад", "adm:panel")])
+        rows.append([btn("🗑 Удалить все", "admclearall")])
+        api.answer(cbid, bookings_list_text(), rows)
+    elif payload.startswith("admdel:"):
+        bid = payload.split(":", 1)[1]
+        b = next((x for x in load_bookings() if x.get("id") == bid), None)
+        if not b:
+            api.answer(cbid, None, notification="Запись не найдена")
+            return
+        d = date.fromisoformat(b["date"])
+        api.answer(
+            cbid,
+            f"❓ Удалить запись?\n\n💅 {b.get('service', '')}\n📅 {fmt_date(d)} в {b.get('time', '')}\n"
+            f"👤 {b.get('name', '')} · 📞 {b.get('phone', '')}",
+            [[btn("✅ Удалить", f"admdelete:{bid}"), btn("↩ Нет", "adm:list")]],
+        )
+    elif payload.startswith("admdelete:"):
+        bid = payload.split(":", 1)[1]
+        bookings = load_bookings()
+        target = next((x for x in bookings if x.get("id") == bid), None)
+        if not target:
+            api.answer(cbid, None, notification="Запись не найдена")
+            return
+        bookings = [x for x in bookings if x.get("id") != bid]
+        save_bookings(bookings)
+        log.info("BOOKING %s deleted by admin (MAX)", bid)
+        api.answer(cbid, f"🗑 Запись удалена.\n\n{bookings_list_text()}", [[btn("◀ К записям", "adm:list")]])
+    elif payload == "admclearall":
+        n = len(active_bookings())
+        api.answer(
+            cbid,
+            f"🧹 Удалить ВСЕ записи? ({n})",
+            [[btn("✅ Да, удалить", "admcleary"), btn("↩ Нет", "adm:list")]],
+        )
+    elif payload == "admcleary":
+        save_bookings([])
+        log.info("ALL BOOKINGS DELETED by admin (MAX)")
+        api.answer(cbid, "🧹 Все записи удалены.", [[btn("◀ К записям", "adm:list")]])
     elif payload == "adm:manual":
         api.answer(cbid, manual_list_text(), [[btn("➕ Добавить запись", "adm:add")], [btn("◀ Назад", "adm:panel")]])
     elif payload == "adm:add":
