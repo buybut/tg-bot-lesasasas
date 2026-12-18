@@ -49,8 +49,16 @@ except Exception:
     MAX_CFG = {}
 if os.getenv("TG_BOT_TOKEN"):
     CFG["token"] = os.getenv("TG_BOT_TOKEN")
+elif os.getenv("BOT_TOKEN"):
+    CFG["token"] = os.getenv("BOT_TOKEN")
+elif os.getenv("API_TOKEN"):
+    CFG["token"] = os.getenv("API_TOKEN")
+elif os.getenv("TELEGRAM_BOT_TOKEN"):
+    CFG["token"] = os.getenv("TELEGRAM_BOT_TOKEN")
 if os.getenv("MAX_BOT_TOKEN"):
     MAX_CFG["token"] = os.getenv("MAX_BOT_TOKEN")
+elif os.getenv("MAX_TOKEN"):
+    MAX_CFG["token"] = os.getenv("MAX_TOKEN")
 MAX_BOT_URL = CFG.get("max_bot_url") or "https://max.ru/se1000011755_bot"
 
 CAT_ICONS = ["🎁", "🎨", "🧖‍♀️", "💅", "👁", "⚡", "🎓"]

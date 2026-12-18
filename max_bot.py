@@ -36,7 +36,11 @@ CATS = SVC["categories"]
 MAX_CFG = json.loads((BASE / "max_config.json").read_text(encoding="utf-8"))
 if os.getenv("TG_BOT_TOKEN"):
     CFG["token"] = os.getenv("TG_BOT_TOKEN")
-TOKEN = os.getenv("MAX_BOT_TOKEN") or MAX_CFG["token"]
+elif os.getenv("BOT_TOKEN"):
+    CFG["token"] = os.getenv("BOT_TOKEN")
+elif os.getenv("TELEGRAM_BOT_TOKEN"):
+    CFG["token"] = os.getenv("TELEGRAM_BOT_TOKEN")
+TOKEN = os.getenv("MAX_BOT_TOKEN") or os.getenv("MAX_TOKEN") or MAX_CFG["token"]
 MARKER_FILE = BASE / "max_marker.json"
 
 WD = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"]
